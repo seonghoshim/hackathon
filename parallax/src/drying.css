@@ -1,0 +1,70 @@
+.journey{position:relative;overflow-anchor:none}
+.journey.ready::after{content:"";display:block;height:108vh;height:108svh}
+.darkroom{position:sticky;top:0}
+.corner{position:absolute;width:0;height:0}
+.empty-bath,.loose-sheet{visibility:hidden}
+.darkroom[data-lifting] .empty-bath,.darkroom[data-lifting] .loose-sheet{visibility:visible}
+.darkroom .intro,.darkroom .print-caption{opacity:var(--shade,1)}
+.dry-wall{pointer-events:none;position:absolute;inset:0;background:url('/assets/darkroom/drying-wall.webp') var(--wall-pos,center)/var(--wall-size,cover) no-repeat;opacity:0;z-index:2}
+.dry-wall::after,.clip-jaw{position:absolute;left:var(--clip-left);top:var(--clip-top);width:56px;height:33px;transform-origin:0 0}
+.dry-wall::after,.clip-face{background:url('/assets/darkroom/drying-wall.webp') -528px -145px/840px 560px no-repeat;clip-path:path('M 19.2 1.2 Q 28 7 35.6 1 L 36.4 12.8 Q 36.9 15.2 40.1 15.4 L 49.8 15.4 Q 54.8 15.6 55 20.3 L 55.5 30.5 Q 55.4 32.1 53.9 32.1 L 2.4 32 Q .8 31.9 .8 30.2 L 1 21 Q 1.4 15.8 5.9 15.4 L 15.9 15.4 Q 18.9 15.2 19.1 12 Z')}
+.dry-wall::after{content:"";transform:scale(var(--clip-scale));opacity:var(--jaw-open,0);filter:brightness(.44) saturate(.75)}
+.clip-jaw{pointer-events:none;z-index:4;opacity:0;transform:translateY(var(--clip-rise)) scale(var(--clip-scale));filter:drop-shadow(0 1px 1px #190d0866)}
+.clip-face{display:block;width:100%;height:100%;transform-origin:28px 2px;transform:perspective(150px) rotateX(var(--jaw-angle,0deg));filter:brightness(var(--jaw-light,1))}
+.loose-sheet{position:absolute;top:0;left:0;width:300px;height:200px;transform-origin:0 0;z-index:3;pointer-events:none;filter:drop-shadow(1px 5px 5px #0e060855)}
+.loose-sheet img{width:100%;height:100%;position:absolute;inset:0}
+.loose-sheet .wet{opacity:calc(1 - var(--dry,0))}
+.paper-mesh{display:none;position:absolute;inset:0}
+.loose-sheet[data-curved] .paper-mesh{display:block}
+.loose-sheet[data-curved] .print-front{visibility:hidden}
+.paper-tile{position:absolute;left:0;top:0;transform-origin:0 0;background-image:var(--print-dry,url('/assets/darkroom/dry-sheet.webp'))}
+.paper-tile::before,.paper-tile::after{content:"";position:absolute;inset:0}
+.paper-tile,.paper-tile::before,.paper-tile::after{background-size:300px 200px;background-position:var(--crop);background-repeat:no-repeat}
+.paper-tile::before{background-image:var(--print-wet,url('/assets/darkroom/wet-sheet.webp'));opacity:calc(1 - var(--dry,0))}
+.paper-tile::after{background-image:linear-gradient(160deg,transparent 29%,#ffdec94a 52%,#2b110716 66%,#1d0c0880 97%);opacity:var(--gloss,0)}
+.print-drip{position:absolute;z-index:3;pointer-events:none;transform:translateX(-50%);border-radius:55% 48% 55% 50% / 72% 72% 38% 38%;background:radial-gradient(ellipse at 33% 68%,#ffecdb 0 8%,#eeb695 15%,#732e1ea6 44%,#e8ab8a 85%);box-shadow:0 1px 2px #210b07aa}
+.print-drip.water-ring{transform:translate(-50%,-50%);background:transparent;border:1px solid #fac5a4b0;border-radius:50%;box-shadow:none}
+.journey.ready #grip{pointer-events:none;touch-action:pan-y}
+.hung-copy{position:absolute;z-index:5;left:var(--edge);top:50%;transform:translateY(-48%);opacity:var(--caption,0);pointer-events:none;max-width:35%;text-shadow:0 2px 16px #130b08}
+.darkroom[data-hung] .hung-copy{pointer-events:auto}
+.hung-copy h2,.booking h2{font-weight:600;font-size:clamp(40px,5.4vw,102px);line-height:1.17;letter-spacing:-.055em;margin:21px 0 16px}
+.hung-copy>p:not(.category){color:#ebdbce;font-size:16px;letter-spacing:-.04em}
+.hung-copy a,#lift{display:inline-flex;align-items:center;border-radius:3px;min-height:44px;font:inherit;font-size:14px;font-weight:600;line-height:1.4;text-decoration:none;cursor:pointer}
+.hung-copy a{opacity:0;margin-top:24px;background:#f0dfc9;color:#271914;padding:0 20px;text-shadow:none}
+.hung-copy a:focus-visible,#lift:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+#lift{position:absolute;bottom:calc(100% + 18px);left:var(--edge);padding:0 17px;color:#ffddca;background:#241512ee;border:1px solid #96634f}
+#lift[hidden],.booking[hidden]{display:none}
+.darkroom[data-lifting] #lift{opacity:0;pointer-events:none}
+.journey.ready .console{z-index:6}
+.booking{background:#ebe4d6;color:#33231c;padding:clamp(65px,10vw,156px) var(--edge);display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:clamp(32px,8vw,140px);border-top:1px solid #a59278}
+.booking .category{color:#86503d}
+.booking .category span{background:#b65b42}
+.booking h2{margin:27px 0;font-size:clamp(50px,6.6vw,112px)}
+.booking-intro>p:last-child{color:#544136;font-size:16px;line-height:1.85;word-break:keep-all}
+#booking-form{border-top:2px solid #4e3529;border-bottom:1px solid #9f8b79;padding:23px 0 18px;display:grid;gap:9px;max-width:560px;width:100%;color-scheme:light}
+#booking-form h3{font-weight:650;font-size:24px;line-height:1.35;letter-spacing:-.04em;margin:0}
+.demo-note,#booking-receipt{font-size:14px;line-height:1.6;word-break:keep-all}
+.demo-note{color:#675347;margin:0 0 12px}
+#booking-form>label{font-size:14px;font-weight:600;margin-top:9px}
+#booking-form>input{font:inherit;color:#33231c;border:1px solid #b1a08d;background:#f8f1e6;min-height:48px;padding:9px 12px;min-width:0;width:100%;border-radius:2px;box-sizing:border-box}
+.apply{border:0;border-radius:2px;min-height:50px;color:#fff4e5;background:#452a20;cursor:pointer;font-weight:650;font-family:inherit}
+.apply:disabled{opacity:.63;cursor:default}
+#booking-receipt:empty{display:none}
+#booking-receipt{margin-top:6px;color:#5e3826}
+@media(max-width:760px){
+  .hung-copy{top:auto;transform:none;bottom:5%;max-width:unset;right:var(--edge)}
+  .hung-copy h2{margin:9px 0;font-size:clamp(33px,8vw,52px)}
+  .hung-copy h2 br{display:none}
+  .hung-copy>p:not(.category){font-size:14px}
+  .hung-copy a{margin-top:13px}
+  .journey.ready .print-caption{visibility:hidden}
+  #lift{bottom:calc(100% + 9px);min-height:40px}
+  .booking{grid-template-columns:minmax(0,1fr);padding-block:70px;gap:34px}
+  .booking h2{margin:15px 0;font-size:52px}
+}
+@media(max-width:760px) and (max-height:710px){
+  .hung-copy{bottom:10px}
+  .hung-copy h2{font-size:28px}
+  .hung-copy .category{display:none}
+  .hung-copy a{margin-top:6px}
+}
