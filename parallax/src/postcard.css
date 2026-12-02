@@ -1,4 +1,5 @@
-@font-face{font-family:Gaegu;src:url('/assets/type/Gaegu-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+/* Nanum Pen draws its letters well inside the em box. Tighter metrics keep the caret at letter height; the baseline stays on the ruled line. */
+@font-face{font-family:'Darkroom Pen';src:url('/assets/type/DarkroomPen-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;ascent-override:72%;descent-override:10%;line-gap-override:0%}
 .darkroom[data-hung] .loose-sheet{pointer-events:auto}
 .print-front,.print-back{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;overflow:hidden}
 .print-front{display:block;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;user-select:none}
@@ -7,7 +8,7 @@
 .print-back{background:#f3ebd9;color:#43342a;transform:perspective(700px) rotateY(-180deg);color-scheme:light}
 .loose-sheet[data-back] .print-back:not([inert]){overflow:visible}
 .print-back:focus{outline:0}
-.card-stock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card-stock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit}
 .loose-sheet .print-front{transform:perspective(700px) rotateY(var(--turn,0deg))}
 .loose-sheet .print-back{transform:perspective(700px) rotateY(calc(var(--turn,0deg) - 180deg))}
 html.postcard-open,html.postcard-open.lenis.lenis-stopped{overflow:hidden}
@@ -16,12 +17,12 @@ html.postcard-open,html.postcard-open.lenis.lenis-stopped{overflow:hidden}
 .darkroom[data-editing] .hung-copy{pointer-events:none}
 .loose-sheet[data-free]{z-index:6}
 .loose-sheet[data-at-desk]{width:calc(300px * var(--desk-scale));height:calc(200px * var(--desk-scale));filter:none}
-.loose-sheet[data-at-desk] .print-back{width:300px;height:200px;zoom:var(--desk-scale);transform:none;backface-visibility:visible}
+.loose-sheet[data-at-desk] .print-back{width:300px;height:200px;zoom:var(--desk-scale);transform:none;backface-visibility:visible;border-radius:1.5px;box-shadow:0 .4px .8px #0b05034d,0 3px 7px #0b050366,0 10px 24px #0b050359}
 .postmark,.note-label{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-#postcard-note{position:absolute;left:18px;top:46px;width:156px;height:127px;padding:0;background:transparent;border:0;border-radius:0;resize:none;overflow:hidden;color:#392f28;font:400 calc(16px * var(--memo-scale,1))/calc(21px * var(--memo-scale,1)) Gaegu,Pretendard,sans-serif;word-break:break-all;caret-color:#814a36}
-#postcard-note::placeholder{color:#847868;font:400 10px/21px Pretendard,sans-serif}
+#postcard-note{position:absolute;left:18px;top:46px;width:156px;height:127px;padding:0;background:transparent;border:0;border-radius:0;resize:none;overflow:hidden;color:#392f28;font:400 20px/21px 'Darkroom Pen',Pretendard,sans-serif;word-break:break-all;caret-color:#814a36}
+#postcard-note::placeholder{color:#6f6255;font:400 max(10px,calc(12px / var(--desk-scale,1)))/21px Pretendard,sans-serif}
 #postcard-note:focus-visible{outline:0}
-.print-back:has(#postcard-note:focus-visible)::after{content:"";position:absolute;left:18px;top:36px;width:40px;height:1px;background:#a2775e;pointer-events:none}
+.print-back:has(#postcard-note:focus-visible)::after{content:"";position:absolute;left:18px;top:35.5px;width:var(--label-width,44px);height:1.5px;border-radius:1px;background:#a2775e;pointer-events:none}
 .postcard-actions,.postcard-result{visibility:hidden;position:absolute;left:0;width:100%}
 .loose-sheet[data-back] .print-back:not([inert]) :is(.postcard-actions,.postcard-result){visibility:visible}
 .postcard-actions{top:calc(100% + 10px / var(--desk-scale,1));display:flex;align-items:center;justify-content:space-between}

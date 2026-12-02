@@ -1,7 +1,34 @@
 import type { PrintPhoto } from './photos'
 
+const titleWidth = 89
+
+// Fit a title into the address column. Shrink it first; a title that still
+// does not fit wraps onto a second line, preferring a space, and ends with an
+// ellipsis if even two lines are not enough.
+function titleLayout(ink: CanvasRenderingContext2D, title: string) {
+  for (const size of [12, 11, 10]) {
+    ink.font = `600 ${size}px Pretendard, sans-serif`
+    if (ink.measureText(title).width <= titleWidth) return {size, lines: [title]}
+  }
+  const chars = Array.from(title)
+  const fits = (text: string) => ink.measureText(text).width <= titleWidth
+  let cut = 1
+  while (cut < chars.length && fits(chars.slice(0, cut + 1).join(''))) cut++
+  const space = chars.lastIndexOf(' ', cut)
+  if (space > 0 && chars[cut] !== ' ') cut = space
+  const first = chars.slice(0, cut).join('').trimEnd()
+  let rest = chars.slice(cut).join('').trim()
+  if (!fits(rest)) {
+    const tail = Array.from(rest)
+    while (tail.length && !fits(tail.join('').trimEnd() + '…')) tail.pop()
+    rest = tail.join('').trimEnd() + '…'
+  }
+  return {size: 10, lines: [first, rest]}
+}
+
 // Lay out the artwork in the editor's 300 × 200 paper coordinates and print
 // it at three times that resolution. The saved card uses this same artwork.
+// Returns the width of the memo label so the editor can underline it.
 export function printStock(canvas: HTMLCanvasElement, print: PrintPhoto, date: string) {
   const photo = print.dry
   const ink = canvas.getContext('2d')!
@@ -26,6 +53,7 @@ export function printStock(canvas: HTMLCanvasElement, print: PrintPhoto, date: s
   ink.fillStyle = '#655549'
   ink.font = '550 9px Pretendard, sans-serif'
   ink.fillText('오늘의 한 줄', 18, 32)
+  const labelWidth = ink.measureText('오늘의 한 줄').width
   ink.save()
   ink.strokeStyle = '#c8baa4'
   ink.setLineDash([.65, 1.15])
@@ -78,11 +106,18 @@ export function printStock(canvas: HTMLCanvasElement, print: PrintPhoto, date: s
   ink.fillText(date, 0, 2.5)
   ink.restore()
 
+  // Title block sits just below the postmark.
   ink.fillStyle = '#695749'
   ink.font = '500 7.5px Pretendard, sans-serif'
-  ink.fillText('야간암실  /  한 장의 밤', 202, 142)
+  ink.fillText('야간암실  /  한 장의 밤', 202, 110)
   ink.fillStyle = '#44392f'
-  ink.font = '600 12px Pretendard, sans-serif'
-  ink.fillText(print.title, 202, 162, 89)
+  const title = titleLayout(ink, print.title)
+  title.lines.forEach((line, row) => ink.fillText(line, 202, 128 + row * 13))
+
+  // Postcode boxes close the column, level with the last memo line.
+  ink.strokeStyle = '#bba78f'
+  ink.lineWidth = .6
+  for (let i = 0; i < 5; i++) ink.strokeRect(238 + i*11, 160, 9, 11)
   ink.restore()
+  return labelWidth
 }

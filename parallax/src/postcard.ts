@@ -116,6 +116,11 @@ function beginHold(x: number, y: number) {
   }, holdDuration)
 }
 
+function paintStock() {
+  const labelWidth = printStock(stock, currentPhoto, date.textContent!)
+  back.style.setProperty('--label-width', labelWidth + 'px')
+}
+
 function showSide(toBack: boolean) {
   endPress()
   sheet.toggleAttribute('data-back', toBack)
@@ -125,7 +130,7 @@ function showSide(toBack: boolean) {
 
 export function showPhoto(photo: PrintPhoto) {
   currentPhoto = photo
-  note.value = readMemo(photo.id)
+  note.value = acceptedMemo = readMemo(photo.id)
   image.src = photo.dry.src
   image.alt = photo.description
   front.querySelector<HTMLImageElement>('.wet')!.src = photo.wet.src
@@ -137,28 +142,28 @@ export function showPhoto(photo: PrintPhoto) {
   if (photo.title === '비 오는 횡단보도') heading.replaceChildren('비 오는', document.createElement('br'), ' 횡단보도.')
   else heading.textContent = photo.title
   back.querySelector('.postmark span')!.textContent = '한 장의 밤 · ' + photo.title
-  if (date.dateTime) printStock(stock, currentPhoto, date.textContent!)
+  if (date.dateTime) paintStock()
+  trimMemo()
 }
 
 export function enablePostcard(enabled: boolean) {
   sheet.inert = !enabled
   showSide(false)
   if (enabled && !date.dateTime) {
-    loadMemoFont().then(fitMemo).catch(() => {})
+    loadMemoFont().then(trimMemo).catch(() => {})
     const today = new Date()
     const digits = (n: number) => String(n).padStart(2, '0')
     date.dateTime = [today.getFullYear(), digits(today.getMonth() + 1), digits(today.getDate())].join('-')
     date.textContent = date.dateTime.replaceAll('-', '. ')
-    printStock(stock, currentPhoto, date.textContent)
+    paintStock()
     document.fonts.ready.then(() => {
-      if (date.dateTime) printStock(stock, currentPhoto, date.textContent!)
+      if (date.dateTime) paintStock()
     }).catch(() => {})
   }
 }
 
 export function resetPostcard() {
   enablePostcard(false)
-  note.style.removeProperty('--memo-scale')
   date.dateTime = ''
   date.textContent = ''
   result.textContent = ''
@@ -192,7 +197,7 @@ export function bindPostcardFlight(move: (toDesk: boolean) => void) {
 
 export function finishPostcardFlight(atDesk: boolean) {
   showSide(atDesk)
-  if (atDesk) requestAnimationFrame(fitMemo)
+  if (atDesk) requestAnimationFrame(trimMemo)
   // Let touch users bring up the soft keyboard when they tap the memo.
   const focusTarget = atDesk ? (matchMedia('(pointer:coarse)').matches ? back : note) : front
   focusTarget.focus({preventScroll:true})
@@ -275,14 +280,51 @@ function memoLines() {
   return String(new FormData(note.form!).get('memo')).split(/\r\n|\r|\n/)
 }
 
-function fitMemo() {
-  note.style.removeProperty('--memo-scale')
-  const rows = memoLines().length
-  if (rows > note.rows) note.style.setProperty('--memo-scale', String(note.rows / rows))
+// The memo is written on the card's six ruled lines and never shrinks to fit.
+let acceptedMemo = ''
+const memoFont = "400 20px 'Darkroom Pen'"
+
+function memoFits() {
+  return memoLines().length <= note.rows
+}
+
+// Line breaks depend on the handwriting face, so only measure once it loaded.
+function canMeasureMemo() {
+  return !back.inert && document.fonts.check(memoFont, '손글씨')
+}
+
+function rememberMemo() {
+  acceptedMemo = note.value
+  writeMemo(currentPhoto.id, note.value)
+}
+
+// Undo an edit that would spill past the last line, keeping the caret where
+// the rejected text started.
+function keepMemoOnLines() {
+  if (canMeasureMemo() && !memoFits()) {
+    const caret = Math.max(0, (note.selectionEnd ?? note.value.length) - (note.value.length - acceptedMemo.length))
+    note.value = acceptedMemo
+    note.setSelectionRange(caret, caret)
+    trimMemo()
+    result.textContent = '여섯 줄까지만 적을 수 있어요.'
+    return
+  }
+  rememberMemo()
+}
+
+// A memo saved before the line limit, or under another face, may be too long.
+function trimMemo() {
+  if (!canMeasureMemo() || memoFits()) return
+  const chars = Array.from(note.value)
+  do {
+    chars.pop()
+    note.value = chars.join('')
+  } while (chars.length && !memoFits())
+  rememberMemo()
 }
 
 function loadMemoFont() {
-  return document.fonts.load('400 16px Gaegu', '손글씨')
+  return document.fonts.load(memoFont, '손글씨')
 }
 
 function postcardImage() {
@@ -308,7 +350,7 @@ save.addEventListener('click', async () => {
   try {
     await loadMemoFont()
     if (back.inert) return
-    fitMemo()
+    trimMemo()
     const link = document.createElement('a')
     link.download = '한 장의 밤_' + date.dateTime + '.png'
     link.href = postcardImage()
@@ -320,8 +362,10 @@ save.addEventListener('click', async () => {
     save.disabled = false
   }
 })
-note.addEventListener('input', () => {
-  writeMemo(currentPhoto.id, note.value)
-  fitMemo()
+note.addEventListener('input', event => {
   result.textContent = ''
+  // Leave an unfinished IME syllable alone; check it once it is committed.
+  if ((event as InputEvent).isComposing) return
+  keepMemoOnLines()
 })
+note.addEventListener('compositionend', keepMemoOnLines)
