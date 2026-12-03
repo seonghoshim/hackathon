@@ -36,7 +36,8 @@
 #lift[hidden],.booking[hidden]{display:none}
 .darkroom[data-lifting] #lift{opacity:0;pointer-events:none}
 .journey.ready .console{z-index:6}
-.booking{background:#ebe4d6;color:#33231c;padding:clamp(65px,10vw,156px) var(--edge);display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:clamp(32px,8vw,140px);border-top:1px solid #a59278}
+.booking{min-height:100vh;min-height:100dvh;align-content:center;
+  background:#ebe4d6;color:#33231c;padding:clamp(65px,10vw,156px) var(--edge);display:grid;grid-template-columns:1.1fr 1fr;align-items:start;gap:clamp(32px,8vw,140px);border-top:1px solid #a59278}
 .booking .category{color:#86503d}
 .booking .category span{background:#b65b42}
 .booking h2{margin:27px 0;font-size:clamp(50px,6.6vw,112px)}
@@ -59,7 +60,7 @@
   .hung-copy a{margin-top:13px}
   .journey.ready .print-caption{visibility:hidden}
   #lift{bottom:calc(100% + 9px);min-height:40px}
-  .booking{grid-template-columns:minmax(0,1fr);padding-block:70px;gap:34px}
+  .booking{grid-template-columns:minmax(0,1fr);padding-block:clamp(24px,5dvh,52px);gap:34px}
   .booking h2{margin:15px 0;font-size:52px}
 }
 @media(max-width:760px) and (max-height:710px){
