@@ -77,6 +77,11 @@
           <span class="eyeline">현상 기록</span><span id="phase" role="status">암실 준비 중</span>
         </div>
         <div class="console-slot">
+          <div id="object-drawer" hidden aria-label="포토그램 서랍">
+            <strong>포토그램 서랍</strong>
+            <button type="button" data-pick-object="key" aria-haspopup="dialog"><canvas width="92" height="54" aria-hidden="true"></canvas>열쇠</button>
+            <button type="button" data-pick-object="leaf" aria-haspopup="dialog"><canvas width="92" height="54" aria-hidden="true"></canvas>잎사귀</button>
+          </div>
           <div class="density" role="progressbar" aria-labelledby="developing-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span class="eyeline" id="developing-label">인화 농도</span><span class="meter-value">0%</span>
             <div class="meter-track"><i></i></div>
@@ -92,6 +97,7 @@
             <button type="button" data-photo="crossing" aria-pressed="true"><img src="/assets/darkroom/crossing-thumb.webp" alt=""><span>비 오는 횡단보도</span></button>
             <button type="button" data-photo="window" aria-pressed="false"><img src="/assets/darkroom/window-thumb.webp" alt=""><span>창가의 아침</span></button>
             <button type="button" data-photo="local" aria-pressed="false" hidden><img alt=""><span></span></button>
+            <button type="button" data-photo="photogram" aria-pressed="false" hidden><img alt=""><span></span></button>
             <button type="button" id="browse-photo"><span aria-hidden="true">＋</span> 내 사진 불러오기</button>
           </div>
         </div>
@@ -101,16 +107,32 @@
         <button id="lift" type="button" hidden>아래로 스크롤해 사진 걸기</button>
       </footer>
     </div></div>
+    <dialog id="photogram-desk" aria-labelledby="desk-title" data-lenis-prevent>
+      <header><div><p class="category"><span></span>포토그램 작업대</p><h2 id="desk-title">물건으로 남기는 한 장</h2></div>
+        <button type="button" id="desk-close" aria-label="작업대 닫기">×</button></header>
+      <p id="desk-help">물건을 인화지 위로 끌거나, 물건을 고른 뒤 놓을 자리를 누르세요.</p>
+      <div class="desk-tools" role="group" aria-label="물건 선택">
+        <button type="button" data-tool="key"><canvas width="92" height="54" aria-hidden="true"></canvas>열쇠</button>
+        <button type="button" data-tool="leaf"><canvas width="92" height="54" aria-hidden="true"></canvas>잎사귀</button>
+      </div>
+      <canvas id="placement" width="860" height="564" tabindex="0" aria-label="물건을 놓을 인화지" aria-describedby="desk-help key-help"></canvas>
+      <span id="key-help" class="sr-desk">엔터로 놓고 방향키로 옮깁니다. 삭제 키로 물건을 치울 수 있습니다.</span>
+      <div class="desk-actions"><button type="button" id="turn-object" disabled>↻ 회전</button><button type="button" id="remove-object" disabled>치우기</button>
+        <button type="button" id="expose" disabled>빛 비추기</button></div>
+      <p id="desk-status" role="status"></p>
+    </dialog>
     <section id="booking" class="booking" aria-labelledby="booking-title" hidden>
       <div class="booking-intro">
         <p class="category"><span></span>야간암실 · 흑백 인화 체험</p>
-        <h2 id="booking-title" tabindex="-1">다음 한 장은<br>암실에서.</h2>
-        <p>현상액을 흔들고, 젖은 사진을 건조 줄에 거는 순간까지.<br>직접 한 장을 인화하고 싶은 날을 골라 주세요.</p>
+        <h2 id="booking-title" tabindex="-1">다음 한 장은<br> 암실에서.</h2>
+        <p>작업대에서 건조대까지, 이번에는 직접 손으로 인화할 날을 골라 보세요.</p>
+        <figure class="booking-print"><img width="92" height="61" src="/assets/darkroom/dry-sheet.webp" alt=""><figcaption>오늘 인화한 사진<strong>비 오는 횡단보도</strong></figcaption></figure>
       </div>
       <form id="booking-form">
         <h3>암실 체험 예약 신청</h3>
-        <p class="demo-note">데모 신청입니다. 입력한 내용은 전송하거나 저장하지 않습니다.</p>
+        <p class="demo-note">데모 신청서예요. 입력한 정보는 전송하거나 저장하지 않아요.</p>
         <label for="visit-day">체험 희망일</label>
+        <div id="booking-dates" role="group" aria-label="가까운 희망일 선택"></div>
         <input type="date" id="visit-day" name="visitDate" required>
         <label for="visit-email">이메일</label>
         <input type="email" id="visit-email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>

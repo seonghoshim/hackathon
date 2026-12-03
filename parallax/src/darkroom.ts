@@ -5,6 +5,7 @@ import { setMeterProgress } from './progress'
 import { bindPhotoPicker, crossingPrint } from './photos'
 import { resetPostcard, showPhoto } from './postcard'
 import { landingCorner, lowerSheet } from './landing'
+import { bindPhotogram } from './photogram'
 import './booking'
 
 const room = document.querySelector<HTMLElement>('.darkroom')!
@@ -25,6 +26,7 @@ let originX = 0, originY = 0
 let raf = 0, lastFrame = 0, accumulator = 0, lastPaint = 0
 let pulseTimer = 0, pulseSide = 1
 let newSheet = false
+let photogramSelected = false
 let exchange: Animation | undefined
 let cancelLanding: (() => void) | undefined
 
@@ -62,7 +64,7 @@ function display() {
   if (percent===100) return
   const phase = percent>=60 ? '농도가 깊어지는 중' :
     percent>=10 ? '사진이 떠오르는 중' : room.hasAttribute('data-touched') ? '첫 그림자가 맺히는 중' :
-    room.hasAttribute('data-changing-paper') ? '인화지 교체 중' : newSheet ? '새 인화지 준비됨' : '빈 인화지'
+    room.hasAttribute('data-changing-paper') ? '인화지 교체 중' : newSheet ? '새 인화지 준비됨' : photogramSelected ? '노광 완료 · 현상 대기' : '빈 인화지'
   if (status.textContent !== phase) status.textContent = phase
 }
 
@@ -216,12 +218,14 @@ async function prepare() {
   const surface = await createSurface(canvas, original.silver)
   paint=surface.draw
   showPhoto(original)
-  bindPhotoPicker(original, photo => {
+  const usePhotogram = bindPhotoPicker(original, photo => {
+    photogramSelected=photo.id.startsWith('photogram:')
     surface.setSilver(photo.silver)
     showPhoto(photo)
     startFreshPrint('photo-change')
   })
   display()
+  bindPhotogram(usePhotogram)
   canvas.dataset.ready=''
   grip.disabled=false
 }

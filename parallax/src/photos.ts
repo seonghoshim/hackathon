@@ -39,12 +39,12 @@ function encodePaper(ctx: CanvasRenderingContext2D): Promise<Blob> {
   }, 'image/jpeg', .95))
 }
 
-async function makePrint(source: HTMLImageElement, id: string, title: string, description: string): Promise<PrintPhoto> {
+export async function makePrint(source: HTMLImageElement | HTMLCanvasElement, id: string, title: string, description: string): Promise<PrintPhoto> {
   const dryPaper = paper(900, 600)
   dryPaper.fillStyle = '#fff'
   dryPaper.fillRect(0, 0, 900, 600)
-  const fit = Math.min(860/source.naturalWidth, 564/source.naturalHeight)
-  const width = source.naturalWidth*fit, height = source.naturalHeight*fit
+  const fit = Math.min(860/source.width, 564/source.height)
+  const width = source.width*fit, height = source.height*fit
   dryPaper.drawImage(source, (900-width)/2, (600-height)/2, width, height)
   const pixels = dryPaper.getImageData(0, 0, 900, 600)
   const silverPixels = dryPaper.createImageData(900, 600)
@@ -115,6 +115,25 @@ export function bindPhotoPicker(original: PrintPhoto, apply: (photo: PrintPhoto)
     picker.setAttribute('aria-expanded', String(open))
   }
 
+  function select(key: string, photo: PrintPhoto) {
+    if (photo === current) return
+    apply(photo)
+    current = photo
+    const previous = photos.get(key)
+    photos.set(key, photo)
+    const selected = options.find(option => option.dataset.photo === key)!
+    const thumb = selected.querySelector('img')!
+    if (key === 'local' || key === 'photogram') {
+      thumb.src = photo.dry.src
+      selected.querySelector('span')!.textContent = photo.title
+      selected.hidden = false
+    }
+    picker.querySelector('img')!.src = thumb.src
+    picker.querySelector('strong')!.textContent = photo.title
+    picker.setAttribute('aria-label', '사진 선택, 현재 ' + photo.title)
+    for (const option of options) option.setAttribute('aria-pressed', String(option.dataset.photo === key))
+    if (previous !== photo) previous?.dispose?.()
+  }
   async function choose(key: string, local?: File) {
     picker.disabled = true
     message.textContent = ''
@@ -132,23 +151,7 @@ export function bindPhotoPicker(original: PrintPhoto, apply: (photo: PrintPhoto)
       } else if (!photo && key==='window') {
         photo = await makePrint(await readImage('/assets/morning-room.webp'), 'window', '창가의 아침', '커튼 사이로 햇살이 들어오는 빈 거실')
       }
-      if (!photo || photo === current) return
-      apply(photo)
-      current = photo
-      const previous = photos.get(key)
-      photos.set(key, photo)
-      const selected = options.find(option => option.dataset.photo === key)!
-      const thumb = selected.querySelector('img')!
-      if (local) {
-        thumb.src = photo.dry.src
-        selected.querySelector('span')!.textContent = photo.title
-        selected.hidden = false
-      }
-      picker.querySelector('img')!.src = thumb.src
-      picker.querySelector('strong')!.textContent = photo.title
-      picker.setAttribute('aria-label', '사진 선택, 현재 ' + photo.title)
-      for (const option of options) option.setAttribute('aria-pressed', String(option.dataset.photo === key))
-      if (previous !== photo) previous?.dispose?.()
+      if (photo) select(key,photo)
     } catch {
       message.textContent = '사진을 열지 못했어요. JPG, PNG 또는 WebP로 다시 골라 주세요.'
     } finally {
@@ -180,4 +183,5 @@ export function bindPhotoPicker(original: PrintPhoto, apply: (photo: PrintPhoto)
     file.value = ''
     if (local) void choose('local', local)
   })
+  return (print: PrintPhoto) => select('photogram', print)
 }

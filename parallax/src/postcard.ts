@@ -130,6 +130,8 @@ function showSide(toBack: boolean) {
 
 export function showPhoto(photo: PrintPhoto) {
   currentPhoto = photo
+  document.querySelector<HTMLImageElement>('.booking-print img')!.src = photo.dry.src
+  document.querySelector('.booking-print strong')!.textContent = photo.title
   note.value = acceptedMemo = readMemo(photo.id)
   image.src = photo.dry.src
   image.alt = photo.description

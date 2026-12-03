@@ -16,6 +16,7 @@ const reserve = copy.querySelector<HTMLAnchorElement>('a')!
 const phase = document.querySelector<HTMLElement>('#phase')!
 const booking = document.querySelector<HTMLElement>('#booking')!
 const consoleBar = stage.querySelector<HTMLElement>('.console')!
+const drawer = document.querySelector<HTMLElement>('#object-drawer')!
 const lift = document.querySelector<HTMLButtonElement>('#lift')!
 const steps = Array.from(document.querySelectorAll<HTMLElement>('.process-steps li'))
 const reduced = matchMedia('(prefers-reduced-motion:reduce)')
@@ -114,6 +115,7 @@ function render(now=performance.now()) {
       catchVelocity=0
     }
     else {heldTilt=hangingTilt(now);catchTime=null}
+    drawer.hidden=!isHung
     attached=isHung
     if(!isHung && editing) {
       flight=null
@@ -247,6 +249,7 @@ export function setDeveloped(ready:boolean) {
     catchTime=null
     seatedAt=null
     jawOpening=lastJawFrame=0
+    drawer.hidden=true
     attached=false
     flight=null
     editTravel=0
