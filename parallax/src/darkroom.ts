@@ -1,10 +1,11 @@
 import './darkroom.css'
 import { createSurface, DeveloperBath } from './bath'
-import { setDeveloped } from './drying'
+import { setDeveloped, showStep } from './drying'
 import { setMeterProgress } from './progress'
-import { bindPhotoPicker, crossingPrint } from './photos'
+import { bindPhotoPicker, crossingPrint, type PrintPhoto } from './photos'
 import { resetPostcard, showPhoto } from './postcard'
 import { landingCorner, lowerSheet } from './landing'
+import { bindProof } from './proof'
 import './booking'
 
 const room = document.querySelector<HTMLElement>('.darkroom')!
@@ -57,6 +58,10 @@ function display() {
     grip.disabled=true
     setDeveloped(true)
     if(keyboardFocus) document.querySelector<HTMLButtonElement>('#lift')!.focus({preventScroll:true})
+  }
+  if (room.hasAttribute('data-proof')) {
+    status.textContent='톤 선택'
+    return
   }
   // The drying scene owns the status once the print can be lifted.
   if (percent===100) return
@@ -157,7 +162,7 @@ function startFreshPrint(reason: 'reset' | 'photo-change', animateExchange = fal
   room.removeAttribute('data-touched')
   reset.disabled=true
   display()
-  if (!animateExchange) grip.focus({preventScroll:true})
+  if (!animateExchange && !room.hasAttribute('data-proof')) grip.focus({preventScroll:true})
 }
 
 function captureSheet() {
@@ -215,18 +220,41 @@ async function prepare() {
   const original = await crossingPrint()
   const surface = await createSurface(canvas, original.silver)
   paint=surface.draw
-  showPhoto(original)
-  bindPhotoPicker(original, photo => {
-    surface.setSilver(photo.silver)
-    showPhoto(photo)
-    startFreshPrint('photo-change')
+  const scene = room.querySelector<HTMLElement>('.room')!
+  const toneAgain = document.querySelector<HTMLButtonElement>('#tone-again')!
+  let base = original
+  let variant: PrintPhoto | undefined
+  const displayProof = bindProof((print,name) => {
+    surface.setSilver(print.silver)
+    showPhoto(print)
+    variant?.dispose?.()
+    variant = print === base ? undefined : print
+    room.removeAttribute('data-proof')
+    scene.inert=false
+    toneAgain.textContent = name + ' · 새 시험 인화'
+    showStep(1)
+    display()
+    grip.disabled=false
+    grip.focus({preventScroll:true})
   })
-  display()
+  function enterProof(photo: PrintPhoto, moveFocus: boolean) {
+    base = photo
+    room.dataset.proof=''
+    scene.inert=true
+    startFreshPrint('photo-change')
+    grip.disabled=true
+    showStep(0)
+    displayProof(photo)
+    if (moveFocus) room.querySelector<HTMLInputElement>('.proof-strip input:checked')!.focus({preventScroll:true})
+  }
+  bindPhotoPicker(original, photo => enterProof(photo,true))
+  toneAgain.addEventListener('click', () => enterProof(base,true))
+  enterProof(original,false)
   canvas.dataset.ready=''
-  grip.disabled=false
 }
 prepare().catch(() => {
   status.textContent='암실을 불러오지 못했어요'
+  room.removeAttribute('data-proof')
   reset.disabled=false
   reset.textContent='다시 불러오기'
   document.querySelector<HTMLElement>('#booking')!.hidden=false

@@ -11,14 +11,30 @@
   </head>
   <body>
     <main>
-    <div class="journey"><div class="darkroom">
+    <div class="journey"><div class="darkroom" data-proof>
       <header class="mast">
         <div class="wordmark"><span class="film-mark" aria-hidden="true"><i></i><i></i><i></i></span>야간암실<span class="latin" lang="en">Night Lab</span></div>
         <ol class="process-steps" aria-label="암실 작업 순서">
-          <li aria-current="step">인화</li><li>사진 걸기</li><li>건조</li>
+          <li aria-current="step">시험 인화</li><li>인화</li><li>사진 걸기</li><li>건조</li>
         </ol>
       </header>
-      <section class="room" aria-labelledby="work-title">
+      <section class="proof" aria-labelledby="proof-title">
+        <div class="proof-copy">
+          <p class="category"><span aria-hidden="true"></span>한 장의 밤 · 시험 인화</p>
+          <h1 id="proof-title">어떤 빛으로<br> 남길까요<span class="full-stop">?</span></h1>
+          <p>같은 사진을 다섯 가지 농도로 뽑았어요.<br> 시험지에서 한 칸을 골라 빛과 그림자를 비교하세요.</p>
+        </div>
+        <div class="proof-desk">
+          <figure class="proof-print">
+            <canvas id="proof-preview" width="900" height="600" role="img" aria-label="선택한 톤의 인화 미리보기"></canvas>
+            <figcaption><span id="proof-name"></span><strong id="proof-tone" aria-live="polite"></strong></figcaption>
+          </figure>
+          <fieldset class="proof-strip" disabled><legend>시험 인화 톤</legend></fieldset>
+        </div>
+        <div class="proof-action"><button type="button" id="use-tone" disabled>이 톤으로 인화하기 <span aria-hidden="true">→</span></button>
+          <p id="proof-error" role="status"></p></div>
+      </section>
+      <section class="room" inert aria-labelledby="work-title">
         <div class="bench">
           <div class="worktop">
             <div class="tray">
@@ -74,7 +90,7 @@
       </section>
       <footer class="console">
         <div class="status">
-          <span class="eyeline">현상 기록</span><span id="phase" role="status">암실 준비 중</span>
+          <button type="button" class="eyeline" id="tone-again" title="현재 인화 농도를 초기화하고 톤을 다시 고릅니다">새 시험 인화</button><span class="proof-status eyeline">인화 준비</span><span id="phase" role="status">암실 준비 중</span>
         </div>
         <div class="console-slot">
           <div class="density" role="progressbar" aria-labelledby="developing-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">

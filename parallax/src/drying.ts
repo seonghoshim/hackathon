@@ -49,12 +49,12 @@ bindPostcardFlight(toDesk=>{
   flight={start:performance.now(),from:editTravel,to:toDesk?1:0}
   requestRender()
 })
-function showStep(index:number) {
+export function showStep(index:number) {
   if(index===activeStep) return
   steps[activeStep].removeAttribute('aria-current')
   steps[index].setAttribute('aria-current','step')
   activeStep=index
-  if(index>0) phase.textContent=index===2?'건조 중':'인화 완료'
+  if(index>1) phase.textContent=index===3?'건조 중':'인화 완료'
 }
 // Both catches pivot about the upper edge. On return the jaws give the free
 // edge a small impulse, starting from the angle already on screen.
@@ -159,7 +159,7 @@ function render(now=performance.now()) {
   sheet.setAttribute('aria-hidden',String(!isHung))
   copy.inert=!isHung || editing
   stage.toggleAttribute('data-hung',isHung)
-  showStep(isHung?2:1)
+  showStep(isHung?3:2)
   const printWidth=Math.min(w*(mobile?.77:.46),h*(mobile?.80:.91),690)
   const relative=[[0,0],[1,0],[1,1],[0,1]]
   const progress=ease(travel)
@@ -265,7 +265,7 @@ export function setDeveloped(ready:boolean) {
     sheet.setAttribute('aria-hidden','true')
     for(const property of ['--dry','--caption','--shade']) scene.style.removeProperty(property)
     wall.style.opacity=jaw.style.opacity='0'
-    showStep(0)
+    showStep(1)
     scrollTo({top:0,behavior:'instant'})
   }
 }
